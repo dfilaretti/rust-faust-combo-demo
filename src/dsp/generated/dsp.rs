@@ -1,11 +1,15 @@
 /* ------------------------------------------------------------
 name: "tremolo"
 Code generated with Faust 2.95.5 (https://faust.grame.fr)
-Compilation options: -lang rust -fpga-mem-th 4 -ct 1 -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 0
+Compilation options: -a arch.rs -lang rust -fpga-mem-th 4 -ct 0 -cn DSP_Output -dtl 65536 -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 0
 ------------------------------------------------------------ */
+use faust_types::*;
+pub type FaustFloat = F32;
+
+
 
 #[repr(C)]
-pub struct mydsp {
+pub struct DSP_Output {
 	fHslider0: FaustFloat,
 	iVec1: [i32;2],
 	fSampleRate: i32,
@@ -17,22 +21,22 @@ pub struct mydsp {
 
 
 
-pub struct mydspSIG0 {
+pub struct DSP_OutputSIG0 {
 	iVec0: [i32;2],
 	iRec0: [i32;2],
 	fSampleRate: i32,
 }
 
-impl mydspSIG0 {
+impl DSP_OutputSIG0 {
 	
-	fn get_num_inputsmydspSIG0(&self) -> i32 {
+	fn get_num_inputsDSP_OutputSIG0(&self) -> i32 {
 		return 0;
 	}
-	fn get_num_outputsmydspSIG0(&self) -> i32 {
+	fn get_num_outputsDSP_OutputSIG0(&self) -> i32 {
 		return 1;
 	}
 	
-	pub fn instance_initmydspSIG0(&mut self, sample_rate: i32) {
+	pub fn instance_initDSP_OutputSIG0(&mut self, sample_rate: i32) {
 		self.fSampleRate = sample_rate;
 		for l0 in 0..2 {
 			self.iVec0[l0 as usize] = 0;
@@ -42,7 +46,7 @@ impl mydspSIG0 {
 		}
 	}
 	
-	pub fn fillmydspSIG0(&mut self, count: i32, table: &mut[F32]) {
+	pub fn fillDSP_OutputSIG0(&mut self, count: i32, table: &mut[F32]) {
 		for i1 in 0..count {
 			self.iVec0[0] = 1;
 			self.iRec0[0] = (i32::wrapping_add(self.iVec0[1], self.iRec0[1])) % 65536;
@@ -55,24 +59,24 @@ impl mydspSIG0 {
 }
 
 
-pub fn newmydspSIG0() -> mydspSIG0 { 
-	mydspSIG0 {
+pub fn newDSP_OutputSIG0() -> DSP_OutputSIG0 { 
+	DSP_OutputSIG0 {
 		iVec0: [0;2],
 		iRec0: [0;2],
 		fSampleRate: 0,
 	}
 }
-static ftbl0mydspSIG0: std::sync::RwLock<[F32;65536]>  = std::sync::RwLock::new([0.0;65536]);
+static ftbl0DSP_OutputSIG0: std::sync::RwLock<[F32;65536]>  = std::sync::RwLock::new([0.0;65536]);
 pub const FAUST_INPUTS: usize = 1;
 pub const FAUST_OUTPUTS: usize = 1;
 pub const FAUST_ACTIVES: usize = 2;
 pub const FAUST_PASSIVES: usize = 0;
 pub const FAUST_SOUNDFILES: usize = 0;
 
-impl mydsp {
+impl DSP_Output {
 		
-	pub fn new() -> mydsp { 
-		mydsp {
+	pub fn new() -> DSP_Output { 
+		DSP_Output {
 			fHslider0: 0.0,
 			iVec1: [0;2],
 			fSampleRate: 0,
@@ -85,7 +89,7 @@ impl mydsp {
 	pub fn metadata(&self, m: &mut dyn Meta) { 
 		m.declare("basics.lib/name", r"Faust Basic Element Library");
 		m.declare("basics.lib/version", r"1.23.10");
-		m.declare("compile_options", r"-lang rust -fpga-mem-th 4 -ct 1 -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 0");
+		m.declare("compile_options", r"-a arch.rs -lang rust -fpga-mem-th 4 -ct 0 -cn DSP_Output -dtl 65536 -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 0");
 		m.declare("filename", r"tremolo.dsp");
 		m.declare("maths.lib/author", r"GRAME");
 		m.declare("maths.lib/copyright", r"GRAME");
@@ -103,10 +107,10 @@ impl mydsp {
 	
 	pub fn class_init(sample_rate: i32) {
 		// Obtaining locks on 1 static var(s)
-		let mut ftbl0mydspSIG0_guard = ftbl0mydspSIG0.write().unwrap();
-		let mut sig0: mydspSIG0 = newmydspSIG0();
-		sig0.instance_initmydspSIG0(sample_rate);
-		sig0.fillmydspSIG0(65536, ftbl0mydspSIG0_guard.as_mut());
+		let mut ftbl0DSP_OutputSIG0_guard = ftbl0DSP_OutputSIG0.write().unwrap();
+		let mut sig0: DSP_OutputSIG0 = newDSP_OutputSIG0();
+		sig0.instance_initDSP_OutputSIG0(sample_rate);
+		sig0.fillDSP_OutputSIG0(65536, ftbl0DSP_OutputSIG0_guard.as_mut());
 	}
 	pub fn instance_reset_params(&mut self) {
 		self.fHslider0 = (0.5) as FaustFloat;
@@ -125,7 +129,7 @@ impl mydsp {
 	}
 	pub fn instance_constants(&mut self, sample_rate: i32) {
 		// Obtaining locks on 1 static var(s)
-		let ftbl0mydspSIG0_guard = ftbl0mydspSIG0.read().unwrap();
+		let ftbl0DSP_OutputSIG0_guard = ftbl0DSP_OutputSIG0.read().unwrap();
 		self.fSampleRate = sample_rate;
 		self.fConst0 = 1.0 / F32::min(1.92e+05, F32::max(5e+01, (self.fSampleRate) as F32));
 	}
@@ -135,7 +139,7 @@ impl mydsp {
 		self.instance_clear();
 	}
 	pub fn init(&mut self, sample_rate: i32) {
-		mydsp::class_init(sample_rate);
+		DSP_Output::class_init(sample_rate);
 		self.instance_init(sample_rate);
 	}
 	
@@ -175,7 +179,7 @@ impl mydsp {
 	) {
 		
 		// Obtaining locks on 1 static var(s)
-		let ftbl0mydspSIG0_guard = ftbl0mydspSIG0.read().unwrap();
+		let ftbl0DSP_OutputSIG0_guard = ftbl0DSP_OutputSIG0.read().unwrap();
 		let [inputs0, .. ] = inputs.as_ref() else { panic!("wrong number of input buffers"); };
 		let inputs0 = inputs0.as_ref()[..count].iter();
 		let [outputs0, .. ] = outputs.as_mut() else { panic!("wrong number of output buffers"); };
@@ -192,7 +196,7 @@ impl mydsp {
 			let mut iTemp1: i32 = i32::wrapping_add(iSlow4, self.iRec2[1]);
 			self.iRec2[0] = (if iTemp0 != 0 {0} else {iTemp1 & 16777215});
 			self.iRec1[0] = (if iTemp0 != 0 {0} else {(i32::wrapping_add(iSlow3, i32::wrapping_add(self.iRec1[1], iTemp1 >> 24))) & 1073741823});
-			*output0 = ((*input0) as F32 * (1.0 + fSlow0 * (-1.0 + 0.5 * (1.0 + ftbl0mydspSIG0_guard[(core::cmp::max(0, core::cmp::min((0.00390625 * (self.iRec1[0] >> 6) as F32) as i32, 65535))) as usize])))) as FaustFloat;
+			*output0 = ((*input0) as F32 * (1.0 + fSlow0 * (-1.0 + 0.5 * (1.0 + ftbl0DSP_OutputSIG0_guard[((0.00390625 * (self.iRec1[0] >> 6) as F32) as i32) as usize])))) as FaustFloat;
 			self.iVec1[1] = self.iVec1[0];
 			self.iRec2[1] = self.iRec2[0];
 			self.iRec1[1] = self.iRec1[0];
@@ -232,7 +236,7 @@ fn rint(val: f64) -> f64 {
 	libm::rint(val)
 }
 
-impl FaustDsp for mydsp {
+impl FaustDsp for DSP_Output {
 	type T = FaustFloat;
 	fn new() -> Self where Self: Sized {
 		Self::new()

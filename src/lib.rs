@@ -1,28 +1,39 @@
 use nice_plug::prelude::*;
+use std::cell::RefCell;
 use std::sync::Arc;
+
+mod dsp;
 
 pub struct MyPlugin {
     params: Arc<MyPluginParams>,
+    dsp_output: RefCell<dsp::modules::DSP_Output>,
 }
 
 #[derive(Params)]
 struct MyPluginParams {
-    #[id = "gain"]
-    pub gain: FloatParam,
+    #[id = "freq"]
+    pub freq: FloatParam,
+    #[id = "amount"]
+    pub amount: FloatParam,
 }
 
 impl Default for MyPluginParams {
     fn default() -> Self {
         Self {
-            gain: FloatParam::new(
-                "Gain",
-                util::db_to_gain(0.0),
-                FloatRange::gain_range(-30.0, 30.0),
+            freq: FloatParam::new(
+                "Freq",
+                5.0,
+                FloatRange::Linear {
+                    min: 0.1,
+                    max: 20.0,
+                },
             )
             .with_smoother(SmoothingStyle::Logarithmic(50.0))
-            .with_unit(" dB")
-            .with_value_to_string(formatters::v2s_f32_gain_to_db(2))
-            .with_string_to_value(formatters::s2v_f32_gain_to_db()),
+            .with_unit(" Hz")
+            .with_value_to_string(formatters::v2s_f32_rounded(2)),
+            amount: FloatParam::new("Amount", 0.5, FloatRange::Linear { min: 0.0, max: 1.0 })
+                .with_smoother(SmoothingStyle::Logarithmic(50.0))
+                .with_value_to_string(formatters::v2s_f32_percentage(0)),
         }
     }
 }
@@ -31,6 +42,7 @@ impl Default for MyPlugin {
     fn default() -> Self {
         Self {
             params: Arc::new(MyPluginParams::default()),
+            dsp_output: RefCell::new(dsp::modules::DSP_Output::new()),
         }
     }
 }
@@ -68,17 +80,38 @@ impl Plugin for MyPlugin {
         self.params.clone()
     }
 
+    fn activate(
+        &mut self,
+        _audio_io_layout: &AudioIOLayout,
+        buffer_config: &BufferConfig,
+        _context: &mut impl ActivateContext<Self>,
+    ) -> bool {
+        let mut dsp = self.dsp_output.borrow_mut();
+        dsp.init(buffer_config.sample_rate as i32);
+        true
+    }
+
+    fn reset(&mut self) {
+        let mut dsp = self.dsp_output.borrow_mut();
+        dsp.instance_clear();
+    }
+
     fn process(
         &mut self,
         buffer: &mut Buffer,
         _aux: &mut AuxiliaryBuffers,
         _context: &mut impl ProcessContext<Self>,
     ) -> ProcessStatus {
-        for channel_samples in buffer.iter_samples() {
-            let gain = self.params.gain.smoothed.next();
+        let mut dsp = self.dsp_output.borrow_mut();
+        dsp.set_param(dsp::modules::ParamIndex(0), self.params.amount.value());
+        dsp.set_param(dsp::modules::ParamIndex(1), self.params.freq.value());
 
-            for sample in channel_samples {
-                *sample *= gain;
+        for channels in buffer.iter_samples() {
+            for sample in channels {
+                let input = [*sample];
+                let mut output = [0.0];
+                dsp.compute(1, &[input.as_slice()], &mut [output.as_mut_slice()]);
+                *sample = output[0];
             }
         }
 
@@ -93,10 +126,7 @@ impl ClapPlugin for MyPlugin {
     const CLAP_DESCRIPTION: Option<&'static str> = Some("My cool plugin");
     const CLAP_MANUAL_URL: Option<&'static str> = Some(Self::URL);
     const CLAP_SUPPORT_URL: Option<&'static str> = None;
-    const CLAP_FEATURES: &'static [ClapFeature] = &[
-        ClapFeature::AudioEffect,
-        ClapFeature::Stereo,
-    ];
+    const CLAP_FEATURES: &'static [ClapFeature] = &[ClapFeature::AudioEffect, ClapFeature::Stereo];
 }
 
 impl Vst3Plugin for MyPlugin {

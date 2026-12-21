@@ -9,6 +9,9 @@ crate-type = ["cdylib"]
 [dependencies]
 nice-plug = "0.4"
 
+# FAUST
+faust-types = { git = "https://github.com/Frando/rust-faust" }
+
 # Enable a small amount of optimization in the dev profile.
 [profile.dev]
 opt-level = 1
