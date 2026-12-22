@@ -6,13 +6,13 @@ mod dsp;
 
 pub struct MyPlugin {
     params: Arc<MyPluginParams>,
-    dsp_output: RefCell<dsp::modules::DSP_Output>,
+    dsp: RefCell<dsp::modules::DSP_Output>,
 }
 
 #[derive(Params)]
 struct MyPluginParams {
     #[id = "freq"]
-    pub freq: FloatParam,
+    pub frequency: FloatParam,
     #[id = "amount"]
     pub amount: FloatParam,
 }
@@ -20,17 +20,10 @@ struct MyPluginParams {
 impl Default for MyPluginParams {
     fn default() -> Self {
         Self {
-            freq: FloatParam::new(
-                "Freq",
-                5.0,
-                FloatRange::Linear {
-                    min: 0.1,
-                    max: 20.0,
-                },
-            )
-            .with_smoother(SmoothingStyle::Logarithmic(50.0))
-            .with_unit(" Hz")
-            .with_value_to_string(formatters::v2s_f32_rounded(2)),
+            frequency: FloatParam::new("Freq", 5.0, FloatRange::Linear { min: 0.1, max: 20.0, },)
+                .with_smoother(SmoothingStyle::Logarithmic(50.0))
+                .with_unit(" Hz")
+                .with_value_to_string(formatters::v2s_f32_rounded(2)),
             amount: FloatParam::new("Amount", 0.5, FloatRange::Linear { min: 0.0, max: 1.0 })
                 .with_smoother(SmoothingStyle::Logarithmic(50.0))
                 .with_value_to_string(formatters::v2s_f32_percentage(0)),
@@ -42,14 +35,14 @@ impl Default for MyPlugin {
     fn default() -> Self {
         Self {
             params: Arc::new(MyPluginParams::default()),
-            dsp_output: RefCell::new(dsp::modules::DSP_Output::new()),
+            dsp: RefCell::new(dsp::modules::DSP_Output::new()),
         }
     }
 }
 
 impl Plugin for MyPlugin {
-    const NAME: &'static str = "My Plugin";
-    const VENDOR: &'static str = "Moist Plugins GmbH";
+    const NAME: &'static str = "Tremolo";
+    const VENDOR: &'static str = "Svarioman Labs";
     const URL: &'static str = "https://youtu.be/dQw4w9WgXcQ";
     const EMAIL: &'static str = "info@example.com";
     const VERSION: &'static str = env!("CARGO_PKG_VERSION");
@@ -86,13 +79,13 @@ impl Plugin for MyPlugin {
         buffer_config: &BufferConfig,
         _context: &mut impl ActivateContext<Self>,
     ) -> bool {
-        let mut dsp = self.dsp_output.borrow_mut();
+        let mut dsp = self.dsp.borrow_mut();
         dsp.init(buffer_config.sample_rate as i32);
         true
     }
 
     fn reset(&mut self) {
-        let mut dsp = self.dsp_output.borrow_mut();
+        let mut dsp = self.dsp.borrow_mut();
         dsp.instance_clear();
     }
 
@@ -102,12 +95,12 @@ impl Plugin for MyPlugin {
         _aux: &mut AuxiliaryBuffers,
         _context: &mut impl ProcessContext<Self>,
     ) -> ProcessStatus {
-        let mut dsp = self.dsp_output.borrow_mut();
+        let mut dsp = self.dsp.borrow_mut();
         dsp.set_param(dsp::modules::ParamIndex(0), self.params.amount.value());
-        dsp.set_param(dsp::modules::ParamIndex(1), self.params.freq.value());
+        dsp.set_param(dsp::modules::ParamIndex(1), self.params.frequency.value());
 
-        for channels in buffer.iter_samples() {
-            for sample in channels {
+        for chan in buffer.iter_samples() {
+            for sample in chan {
                 let input = [*sample];
                 let mut output = [0.0];
                 dsp.compute(1, &[input.as_slice()], &mut [output.as_mut_slice()]);
@@ -118,7 +111,7 @@ impl Plugin for MyPlugin {
         ProcessStatus::Normal
     }
 
-    fn deactivate(&mut self) {}
+    //fn deactivate(&mut self) {}
 }
 
 impl ClapPlugin for MyPlugin {
