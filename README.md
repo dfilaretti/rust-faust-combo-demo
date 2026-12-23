@@ -4,9 +4,10 @@
   <img src="img/pic.png" alt="The best plugin ever made!!" width="400">
 </p>
 
-Rust + Faust sounded like a great combo to me: sleek, elegant, and
-hopefully, easy. Things got a little more hands-on than expected, especially
-when it came to connecting the Faust-generated DSP code with the plugin.
+Rust + Faust sounded like a great combo to me: sleek, elegant, and hopefully, easy. 
+But when I started to get my hands dirty, things got a little more hands-on than expected, especially
+when it came to connecting the Faust-generated DSP code with the plugin, leading me to 
+dig into docs, other projects, discord chats etc. 
 
 So this repository is a small, working tremolo plugin built along the way, that uses:
 
