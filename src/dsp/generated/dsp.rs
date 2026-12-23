@@ -1,7 +1,7 @@
 /* ------------------------------------------------------------
 name: "tremolo"
 Code generated with Faust 2.95.5 (https://faust.grame.fr)
-Compilation options: -a arch.rs -lang rust -fpga-mem-th 4 -ct 0 -cn DSP_Output -dtl 65536 -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 0
+Compilation options: -a src/dsp/arch.rs -lang rust -fpga-mem-th 4 -ct 1 -cn DSP_Output -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 0
 ------------------------------------------------------------ */
 use faust_types::*;
 pub type FaustFloat = F32;
@@ -89,7 +89,7 @@ impl DSP_Output {
 	pub fn metadata(&self, m: &mut dyn Meta) { 
 		m.declare("basics.lib/name", r"Faust Basic Element Library");
 		m.declare("basics.lib/version", r"1.23.10");
-		m.declare("compile_options", r"-a arch.rs -lang rust -fpga-mem-th 4 -ct 0 -cn DSP_Output -dtl 65536 -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 0");
+		m.declare("compile_options", r"-a src/dsp/arch.rs -lang rust -fpga-mem-th 4 -ct 1 -cn DSP_Output -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 0");
 		m.declare("filename", r"tremolo.dsp");
 		m.declare("maths.lib/author", r"GRAME");
 		m.declare("maths.lib/copyright", r"GRAME");
@@ -196,7 +196,7 @@ impl DSP_Output {
 			let mut iTemp1: i32 = i32::wrapping_add(iSlow4, self.iRec2[1]);
 			self.iRec2[0] = (if iTemp0 != 0 {0} else {iTemp1 & 16777215});
 			self.iRec1[0] = (if iTemp0 != 0 {0} else {(i32::wrapping_add(iSlow3, i32::wrapping_add(self.iRec1[1], iTemp1 >> 24))) & 1073741823});
-			*output0 = ((*input0) as F32 * (1.0 + fSlow0 * (-1.0 + 0.5 * (1.0 + ftbl0DSP_OutputSIG0_guard[((0.00390625 * (self.iRec1[0] >> 6) as F32) as i32) as usize])))) as FaustFloat;
+			*output0 = ((*input0) as F32 * (1.0 + fSlow0 * (-1.0 + 0.5 * (1.0 + ftbl0DSP_OutputSIG0_guard[(core::cmp::max(0, core::cmp::min((0.00390625 * (self.iRec1[0] >> 6) as F32) as i32, 65535))) as usize])))) as FaustFloat;
 			self.iVec1[1] = self.iVec1[0];
 			self.iRec2[1] = self.iRec2[0];
 			self.iRec1[1] = self.iRec1[0];
