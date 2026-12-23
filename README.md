@@ -1,5 +1,9 @@
 # A Simple Audio Plugin Made with Rust and Faust
 
+<p align="center">
+  <img src="img/pic.png" alt="The best plugin ever made!!" width="400">
+</p>
+
 Rust + Faust sounded like a great combo to me: sleek, elegant, and
 hopefully, easy. Things got a little more hands-on than expected, especially
 when it came to connecting the Faust-generated DSP code with the plugin.
