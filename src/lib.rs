@@ -49,11 +49,6 @@ impl NiceEguiApp for MyPluginEditor {
         Ok(())
     }
 
-    /// Called when the editor is closed. This is needed because the plugin editor window
-    /// can be opened and closed multiple times.
-    ///
-    /// If your app holds onto an `egui::Context` context, then all copies of that context
-    /// should be dropped so that egui can properly clean up.
     fn editor_closed(&mut self) {
         self.open_state = None;
     }
@@ -95,14 +90,15 @@ pub struct MyPlugin {
     params: Arc<MyPluginParams>,
     editor_state: Arc<EguiEditorState>,
     repaint_notifier: RepaintNotifier,
+    // This is the DSP module that does the actual audio processing.
     dsp: RefCell<dsp::modules::DSP_Output>,
     initial_editor: Option<MyPluginEditor>,
 }
-
 #[derive(Params)]
 struct MyPluginParams {
     #[id = "freq"]
     pub frequency: FloatParam,
+
     #[id = "amount"]
     pub amount: FloatParam,
 }
@@ -118,11 +114,11 @@ impl Default for MyPluginParams {
                     max: 20.0,
                 },
             )
-            .with_smoother(SmoothingStyle::Logarithmic(50.0))
+            .with_smoother(SmoothingStyle::Exponential(50.0))
             .with_unit(" Hz")
             .with_value_to_string(formatters::v2s_f32_rounded(2)),
             amount: FloatParam::new("Amount", 0.5, FloatRange::Linear { min: 0.0, max: 1.0 })
-                .with_smoother(SmoothingStyle::Logarithmic(50.0))
+                .with_smoother(SmoothingStyle::Exponential(50.0))
                 .with_value_to_string(formatters::v2s_f32_percentage(0)),
         }
     }
@@ -196,12 +192,14 @@ impl Plugin for MyPlugin {
         buffer_config: &BufferConfig,
         _context: &mut impl ActivateContext<Self>,
     ) -> bool {
+        // Initialize the Faust-generated DSP module with the sample rate.
         let mut dsp = self.dsp.borrow_mut();
         dsp.init(buffer_config.sample_rate as i32);
         true
     }
 
     fn reset(&mut self) {
+        // Reset the Fatst-generated DSP module to its initial state.
         let mut dsp = self.dsp.borrow_mut();
         dsp.instance_clear();
     }
@@ -212,10 +210,12 @@ impl Plugin for MyPlugin {
         _aux: &mut AuxiliaryBuffers,
         _context: &mut impl ProcessContext<Self>,
     ) -> ProcessStatus {
+        // Update the DSP parameters based on the current parameter values.
         let mut dsp = self.dsp.borrow_mut();
         dsp.set_param(dsp::modules::ParamIndex(0), self.params.amount.value());
         dsp.set_param(dsp::modules::ParamIndex(1), self.params.frequency.value());
 
+        // Process the audio samples in the buffer using the Faust-generated DSP.
         for chan in buffer.iter_samples() {
             for sample in chan {
                 let input = [*sample];
