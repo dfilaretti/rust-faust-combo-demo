@@ -5,7 +5,7 @@
 </p>
 
 Rust + Faust sounded like a great combo to me: sleek, elegant, and hopefully, easy. 
-But when I started to get my hands dirty, things got a little more hands-on than expected, especially
+But when I started to get my hands dirty, things got a little trickier than expected, especially
 when it came to connecting the Faust-generated DSP code with the plugin, leading me to 
 dig into docs, other projects, discord chats etc. 
 
