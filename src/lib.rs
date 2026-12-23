@@ -10,9 +10,7 @@ use nice_plug_egui::{
     create_egui_editor, resizable_window::ResizableWindow, widgets,
 };
 
-const MIN_WINDOW_SIZE: LogicalSize<f32> = LogicalSize::new(300.0, 300.0);
-const RESIZE_HINT: ResizeHint = ResizeHint::resizable().with_min_logical_size(MIN_WINDOW_SIZE);
-const INITIAL_ZOOM_FACTOR: f32 = 1.0;
+const MIN_WINDOW_SIZE: LogicalSize<f32> = LogicalSize::new(200.0, 100.0);
 
 mod dsp;
 
@@ -21,7 +19,6 @@ mod dsp;
 /// This state persists across editor openings.
 pub struct MyPluginEditor {
     open_state: Option<OpenEditorState>,
-    zoom_factor: f32,
     track_info: Option<TrackInfo>,
     params: Arc<MyPluginParams>,
 }
@@ -74,32 +71,6 @@ impl NiceEguiApp for MyPluginEditor {
                 egui::Frame::new()
                     .inner_margin(Margin::same(5))
                     .show(ui, |ui| {
-                        // Display the track information
-                        let track_info = self.track_info.clone().unwrap_or_default();
-                        let name = track_info.name();
-                        if name.is_empty() {
-                            ui.label("Track name: (unknown)");
-                        } else {
-                            ui.label(format!("Track name: {name}"));
-                        }
-                        if let Some(color) = track_info.color() {
-                            let (r, g, b, a) = color.rgba();
-
-                            ui.horizontal(|ui| {
-                                ui.label("Track color: ");
-                                let (rect, _response) = ui.allocate_exact_size(
-                                    egui::vec2(16.0, 16.0),
-                                    egui::Sense::hover(),
-                                );
-
-                                ui.painter().rect_filled(
-                                    rect,
-                                    2.0,
-                                    egui::Color32::from_rgba_unmultiplied(r, g, b, a),
-                                );
-                            });
-                        }
-
                         ui.label("Amount");
                         ui.add(widgets::ParamSlider::for_param(
                             &self.params.amount,
@@ -111,25 +82,6 @@ impl NiceEguiApp for MyPluginEditor {
                             &self.params.frequency,
                             &setter,
                         ));
-
-                        let before = self.zoom_factor;
-                        egui::ComboBox::from_label("zoom factor")
-                            .selected_text(format!(
-                                "{}%",
-                                (self.zoom_factor * 100.0).round() as u32
-                            ))
-                            .show_ui(ui, |ui| {
-                                ui.selectable_value(&mut self.zoom_factor, 0.5, "50%");
-                                ui.selectable_value(&mut self.zoom_factor, 0.75, "75%");
-                                ui.selectable_value(&mut self.zoom_factor, 1.0, "100%");
-                                ui.selectable_value(&mut self.zoom_factor, 1.25, "125%");
-                                ui.selectable_value(&mut self.zoom_factor, 1.5, "150%");
-                                ui.selectable_value(&mut self.zoom_factor, 1.75, "175%");
-                                ui.selectable_value(&mut self.zoom_factor, 2.0, "200%");
-                            });
-                        if self.zoom_factor != before {
-                            ui.set_zoom_factor(self.zoom_factor);
-                        }
                     });
             });
     }
@@ -184,12 +136,11 @@ impl Default for MyPlugin {
             open_state: None,
             track_info: None,
             params: params.clone(),
-            zoom_factor: INITIAL_ZOOM_FACTOR,
         };
 
         Self {
             params: params.clone(),
-            editor_state: EguiEditorState::from_size(MIN_WINDOW_SIZE, INITIAL_ZOOM_FACTOR),
+            editor_state: EguiEditorState::from_size(MIN_WINDOW_SIZE, 1.0),
             repaint_notifier: RepaintNotifier::new(),
             dsp: RefCell::new(dsp::modules::DSP_Output::new()),
             initial_editor: Some(initial_editor),
@@ -199,7 +150,7 @@ impl Default for MyPlugin {
 
 impl Plugin for MyPlugin {
     const NAME: &'static str = "Tremolo";
-    const VENDOR: &'static str = "Svarioman Labs";
+    const VENDOR: &'static str = "Hello World Labs";
     const URL: &'static str = "https://youtu.be/dQw4w9WgXcQ";
     const EMAIL: &'static str = "info@example.com";
     const VERSION: &'static str = env!("CARGO_PKG_VERSION");
@@ -234,7 +185,7 @@ impl Plugin for MyPlugin {
         create_egui_editor(
             self.editor_state.clone(),
             self.repaint_notifier.clone(),
-            EguiNiceSettings::new().with_resize_hint(RESIZE_HINT),
+            EguiNiceSettings::new(),
             self.initial_editor.take().unwrap(),
         )
     }
@@ -276,8 +227,6 @@ impl Plugin for MyPlugin {
 
         ProcessStatus::Normal
     }
-
-    //fn deactivate(&mut self) {}
 }
 
 impl ClapPlugin for MyPlugin {
